@@ -1,0 +1,24 @@
+-d C:\Users\hang2024\Documents\Codex\gowin_ad_da_signal\Gowin_prj\impl\gwsynthesis\Gowin_prj.vg
+-p GW5AT-60B-PBGA484A-1
+-pn GW5AT-LV60PG484AC1/I0
+-cst C:\Users\hang2024\Documents\Codex\gowin_ad_da_signal\Gowin_prj\src\Gowin_prj.cst
+-cfg C:\Users\hang2024\Documents\Codex\gowin_ad_da_signal\Gowin_prj\impl\pnr\device.cfg
+-sdc C:\Users\hang2024\Documents\Codex\gowin_ad_da_signal\Gowin_prj\src\Gowin_prj.sdc
+-gao_crc 1001000111000100
+-bit
+-tr
+-ph
+-timing
+-ireg_not_in_iob
+-oreg_not_in_iob
+-ioreg_not_in_iob
+-cst_error
+-convert_sdp32_36_to_sdp16_18
+-place_option 3
+-route_option 2
+-clock_route_order 0
+-correct_hold 1
+-route_maxfan 23
+-global_freq 100.000
+-enable_dsrm 0
+-rtl_gao

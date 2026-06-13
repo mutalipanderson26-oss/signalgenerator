@@ -6,7 +6,7 @@ if {[file exists work]} {
 vlib work
 vmap work work
 
-vlog -work work +acc src/hs_ad_da.v sim/tb_dds_wave_core.v
+vlog -work work +acc src/sine_lut_1024.v src/hs_ad_da.v sim/tb_dds_wave_core.v
 vsim -voptargs=+acc work.tb_dds_wave_core
 
 add wave -divider "Testbench"

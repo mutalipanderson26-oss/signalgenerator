@@ -11,23 +11,26 @@ IO_LOC "beep" A13;
 IO_PORT "beep" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
 IO_LOC "ad_clk" AA18;
 IO_PORT "ad_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[7]" P17;
+
+// J7 camera-style connector reused as external DAC digital output.
+// J7 silk table: D0..D7 are the 8-bit data bus, PCLK is the DAC clock.
+IO_LOC "da_data[7]" V19;
 IO_PORT "da_data[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[6]" E22;
+IO_LOC "da_data[6]" Y19;
 IO_PORT "da_data[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[5]" T18;
+IO_LOC "da_data[5]" T21;
 IO_PORT "da_data[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[4]" F20;
+IO_LOC "da_data[4]" AA21;
 IO_PORT "da_data[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[3]" R17;
+IO_LOC "da_data[3]" AA20;
 IO_PORT "da_data[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[2]" V18;
+IO_LOC "da_data[2]" W21;
 IO_PORT "da_data[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[1]" N17;
+IO_LOC "da_data[1]" V22;
 IO_PORT "da_data[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_data[0]" E19;
+IO_LOC "da_data[0]" U21;
 IO_PORT "da_data[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
-IO_LOC "da_clk" C18;
+IO_LOC "da_clk" W19;
 IO_PORT "da_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
 IO_LOC "sys_rst_n" D1;
 IO_PORT "sys_rst_n" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
@@ -52,29 +55,50 @@ IO_PORT "ad_data[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 IO_LOC "ad_data[6]" P14;
 IO_PORT "ad_data[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 
-// Extension-board lower buttons, active-low in panel_control.v.
-// BUT0 sine, BUT1 square, BUT2 triangle, BUT3 saw up,
-// BUT4 saw down, BUT5 dc, BUT6 noise, BUT7 pulse.
-IO_LOC "but[0]" E2;
-IO_PORT "but[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[1]" G1;
-IO_PORT "but[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[2]" E1;
-IO_PORT "but[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[3]" F1;
-IO_PORT "but[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[4]" A1;
-IO_PORT "but[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[5]" B2;
-IO_PORT "but[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[6]" C2;
-IO_PORT "but[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
-IO_LOC "but[7]" D2;
-IO_PORT "but[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+// Extension-board SW0..SW7 slide switches. Active-high; highest ON switch wins.
+// SW0 controls DC offset sign. SW1 sine, SW2 square, SW3 triangle,
+// SW4 saw up, SW5 saw down, SW6 noise, SW7 pulse. SW1..SW7 all off is DC.
+IO_LOC "sw[0]" M2;
+IO_PORT "sw[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[1]" K3;
+IO_PORT "sw[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[2]" K4;
+IO_PORT "sw[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[3]" L5;
+IO_PORT "sw[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[4]" M3;
+IO_PORT "sw[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[5]" L3;
+IO_PORT "sw[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[6]" J4;
+IO_PORT "sw[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+IO_LOC "sw[7]" L4;
+IO_PORT "sw[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+
+// Extension-board 4x4 matrix keyboard.
+// key[0]..key[3]: frequency step 100 Hz, 1 kHz, 10 kHz, 100 kHz.
+// key[4]..key[7]: amplitude step 0.01 V, 0.1 V, 1 V, 10 V.
+// key[8]/key[9]: pulse duty +10% / -10%.
+IO_LOC "key_col[0]" E2;
+IO_PORT "key_col[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "key_col[1]" G1;
+IO_PORT "key_col[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "key_col[2]" E1;
+IO_PORT "key_col[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "key_col[3]" F1;
+IO_PORT "key_col[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+IO_LOC "key_row[0]" A1;
+IO_PORT "key_row[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "key_row[1]" B2;
+IO_PORT "key_row[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "key_row[2]" C2;
+IO_PORT "key_row[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "key_row[3]" D2;
+IO_PORT "key_row[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
 
 // Extension-board EC11 rotary encoders.
-// J1 rotation controls frequency; J1 press increases pulse duty by 10%.
-// J2 rotation controls amplitude; J2 press decreases pulse duty by 10%.
+// J1 rotation controls frequency; J1 press resets to 1 kHz.
+// J2 rotation controls amplitude; J2 press resets to 1 V.
 IO_LOC "enc1_a" U15;
 IO_PORT "enc1_a" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 IO_LOC "enc1_b" U16;
@@ -87,3 +111,30 @@ IO_LOC "enc2_b" N13;
 IO_PORT "enc2_b" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
 IO_LOC "enc2_sw" P16;
 IO_PORT "enc2_sw" IO_TYPE=LVCMOS33 PULL_MODE=NONE BANK_VCCIO=3.3;
+
+// Extension-board 4-digit seven-segment display.
+// Active-low digit enables and active-low segments.
+IO_LOC "seg[7]" M15;
+IO_PORT "seg[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[6]" H22;
+IO_PORT "seg[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[5]" K17;
+IO_PORT "seg[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[4]" J22;
+IO_PORT "seg[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[3]" G20;
+IO_PORT "seg[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[2]" H20;
+IO_PORT "seg[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[1]" L16;
+IO_PORT "seg[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "seg[0]" K16;
+IO_PORT "seg[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "dig[3]" N22;
+IO_PORT "dig[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "dig[2]" M22;
+IO_PORT "dig[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "dig[1]" L13;
+IO_PORT "dig[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;
+IO_LOC "dig[0]" J17;
+IO_PORT "dig[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8 BANK_VCCIO=3.3;

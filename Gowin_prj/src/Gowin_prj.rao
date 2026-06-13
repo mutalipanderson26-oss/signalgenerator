@@ -2,7 +2,7 @@
 <GAO_CONFIG>
     <Version>3.0</Version>
     <Mode>Standard</Mode>
-    <AoCore index="0" sample_clock="clk_50m" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="0" module_name="hs_ad_da" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
+    <AoCore index="0" sample_clock="gao_sample_clk" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="0" module_name="hs_ad_da" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
         <SignalList>
             <Bus capture_enable="true" name="da_data[7:0]">
                 <Signal>da_data[7]</Signal>
@@ -15,6 +15,34 @@
                 <Signal>da_data[0]</Signal>
             </Bus>
             <Signal capture_enable="true">da_clk</Signal>
+            <Bus capture_enable="true" name="sw[7:0]">
+                <Signal>sw[7]</Signal>
+                <Signal>sw[6]</Signal>
+                <Signal>sw[5]</Signal>
+                <Signal>sw[4]</Signal>
+                <Signal>sw[3]</Signal>
+                <Signal>sw[2]</Signal>
+                <Signal>sw[1]</Signal>
+                <Signal>sw[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="key_col[3:0]">
+                <Signal>key_col[3]</Signal>
+                <Signal>key_col[2]</Signal>
+                <Signal>key_col[1]</Signal>
+                <Signal>key_col[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="key_row[3:0]">
+                <Signal>key_row[3]</Signal>
+                <Signal>key_row[2]</Signal>
+                <Signal>key_row[1]</Signal>
+                <Signal>key_row[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="panel_wave_sel[3:0]">
+                <Signal>panel_wave_sel[3]</Signal>
+                <Signal>panel_wave_sel[2]</Signal>
+                <Signal>panel_wave_sel[1]</Signal>
+                <Signal>panel_wave_sel[0]</Signal>
+            </Bus>
             <Bus capture_enable="true" name="ad_data[7:0]">
                 <Signal>ad_data[7]</Signal>
                 <Signal>ad_data[6]</Signal>

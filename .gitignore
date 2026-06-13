@@ -1,3 +1,15 @@
 *.7z
 *.zip
 Gowin_prj/impl/
+Gowin_prj/impl.*/
+Gowin_prj/work/
+Gowin_prj/*.wlf
+Gowin_prj/*.vstf
+Gowin_prj/transcript
+Gowin_prj/*.user
+Gowin_prj/*.user.*
+Gowin_prj/sim/*.log
+Gowin_prj/sim/*.vcd
+Gowin_prj/sim/*.csv
+Gowin_prj_*/
+gowin_ad_da_signal_package*/

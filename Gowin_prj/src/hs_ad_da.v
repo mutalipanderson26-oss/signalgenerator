@@ -1,9 +1,9 @@
 // Multi-function DDS signal source for the Gowin 60K AD/DA example project.
 // Drop-in top-level replacement for the original hs_ad_da.v ports.
 //
-// Wave selection is now driven by the extension-board buttons:
-//   BUT0 sine, BUT1 square, BUT2 triangle, BUT3 saw up,
-//   BUT4 saw down, BUT5 dc, BUT6 noise, BUT7 pulse.
+// Wave selection is driven by the extension-board controls. SW0 selects the
+// sign of the DC offset. SW1..SW7 select sine, square, triangle, rising saw,
+// falling saw, noise, and pulse. SW1..SW7 all off means DC output.
 //
 // Voltage mode:
 //   0 Vpp + bias, 1 Vrms + bias, 2 Vmax + bias, 3 Vmin/Vmax, 4 raw DAC code
@@ -13,7 +13,7 @@
 
 module hs_ad_da #(
     parameter [3:0]  WAVE_SEL          = 4'd1,
-    parameter integer SAMPLE_CLK_HZ    = 50000000,
+    parameter integer SAMPLE_CLK_HZ    = 10000000,
     parameter integer FREQ_HZ          = 1000000,
     parameter         USE_PHASE_INC    = 1'b0,
     parameter [31:0] PHASE_INC         = 32'd85899,
@@ -21,7 +21,7 @@ module hs_ad_da #(
 
     parameter         SWEEP_ENABLE     = 1'b0,
     parameter integer SWEEP_START_HZ   = 100,
-    parameter integer SWEEP_STOP_HZ    = 10000000,
+    parameter integer SWEEP_STOP_HZ    = 1000000,
     parameter integer SWEEP_STEP_HZ    = 100,
     parameter [31:0] SWEEP_UPDATE_DIV  = 32'd50000,
 
@@ -44,13 +44,18 @@ module hs_ad_da #(
     input            sys_clk,
     input            sys_rst_n,
 
-    input  [7:0]     but,
+    input  [7:0]     sw,
+    input  [3:0]     key_col,
+    output [3:0]     key_row,
     input            enc1_a,
     input            enc1_b,
     input            enc1_sw,
     input            enc2_a,
     input            enc2_b,
     input            enc2_sw,
+
+    output [7:0]     seg,
+    output [3:0]     dig,
 
     output           da_clk,
     output [7:0]     da_data,
@@ -262,12 +267,13 @@ localparam [7:0] OUTPUT_CODE_MIN =
 localparam [7:0] OUTPUT_CODE_MAX =
     (VOLT_MODE == VOLT_CODE) ? MAX_CODE_FROM_PARAM : MAX_CODE_FROM_MV;
 
-wire [7:0] sine_addr;
+wire [9:0] sine_addr;
 wire [7:0] sine_data;
 wire       clk_50m;
 wire       clk_25m;
 wire       lock;
 wire       rst_n;
+wire       dac_sample_ce;
 wire [3:0] panel_wave_sel;
 wire [31:0] panel_freq_word;
 wire [7:0] panel_code_min;
@@ -277,6 +283,55 @@ wire [15:0] panel_duty_u16;
 assign rst_n  = sys_rst_n & lock;
 assign ad_clk = clk_25m;
 assign beep   = 1'b0;
+
+// DAC output clock. The FPGA control logic still runs from clk_50m, while the
+// external DAC bus is updated at 10 MHz for reliable operation over the J7
+// interconnect. A higher sample rate requires a cleaner high-speed connection.
+localparam integer DAC_SAMPLE_CLK_HZ = 10000000;
+localparam [3:0]  DAC_DIV_MAX        = 4'd4;  // 50 MHz / 5 = 10 MHz
+localparam [3:0]  DAC_CLK_RISE_CNT   = 4'd2;
+localparam [3:0]  DAC_CLK_FALL_CNT   = 4'd4;
+
+reg [3:0] dac_div_cnt;
+reg       dac_clk_slow;
+
+assign dac_sample_ce = (dac_div_cnt == 4'd0);
+
+always @(posedge clk_50m or negedge rst_n) begin
+    if (!rst_n) begin
+        dac_div_cnt  <= 4'd0;
+        dac_clk_slow <= 1'b0;
+    end else begin
+        if (dac_div_cnt == DAC_DIV_MAX)
+            dac_div_cnt <= 4'd0;
+        else
+            dac_div_cnt <= dac_div_cnt + 1'b1;
+
+        if (dac_div_cnt == DAC_CLK_RISE_CNT)
+            dac_clk_slow <= 1'b1;
+        else if (dac_div_cnt == DAC_CLK_FALL_CNT)
+            dac_clk_slow <= 1'b0;
+    end
+end
+
+// GAO online analyzer sample clock. This only slows waveform capture and does
+// not change the real DDS/DAC clock path.
+localparam [31:0] GAO_CLK_HALF_DIV = 32'd500;  // 50 MHz / (2 * 500) = 50 kHz
+
+(* syn_keep = 1, keep = "true" *) reg gao_sample_clk;
+reg [31:0] gao_clk_cnt;
+
+always @(posedge clk_50m or negedge rst_n) begin
+    if (!rst_n) begin
+        gao_clk_cnt    <= 32'd0;
+        gao_sample_clk <= 1'b0;
+    end else if (gao_clk_cnt >= GAO_CLK_HALF_DIV - 1'b1) begin
+        gao_clk_cnt    <= 32'd0;
+        gao_sample_clk <= ~gao_sample_clk;
+    end else begin
+        gao_clk_cnt <= gao_clk_cnt + 1'b1;
+    end
+end
 
 // The original project PLL outputs 25 MHz and 50 MHz. If you regenerate this
 // PLL for 100/125 MHz DA sampling, update SAMPLE_CLK_HZ to match clkout1.
@@ -289,10 +344,14 @@ Gowin_PLL u_pll (
     .reset   (~sys_rst_n)
 );
 
-panel_control u_panel_control (
+panel_control #(
+    .SAMPLE_CLK_HZ(DAC_SAMPLE_CLK_HZ)
+) u_panel_control (
     .clk       (clk_50m),
     .rst_n     (rst_n),
-    .but       (but),
+    .sw        (sw),
+    .key_col   (key_col),
+    .key_row   (key_row),
     .enc1_a    (enc1_a),
     .enc1_b    (enc1_b),
     .enc1_sw   (enc1_sw),
@@ -303,12 +362,16 @@ panel_control u_panel_control (
     .freq_word (panel_freq_word),
     .code_min  (panel_code_min),
     .code_max  (panel_code_max),
-    .duty_u16  (panel_duty_u16)
+    .duty_u16  (panel_duty_u16),
+    .seg       (seg),
+    .dig       (dig)
 );
 
 dds_wave_core u_dds_wave_core (
     .clk              (clk_50m),
     .rst_n            (rst_n),
+    .sample_ce        (dac_sample_ce),
+    .dac_clk_i        (dac_clk_slow),
     .enable           (OUTPUT_ENABLE),
     .invert           (OUTPUT_INVERT),
     .wave_sel         (panel_wave_sel),
@@ -328,14 +391,9 @@ dds_wave_core u_dds_wave_core (
     .da_data          (da_data)
 );
 
-// Reuse the 256 x 8 sine ROM generated in the original AD/DA project.
-Gowin_pROM u_rom_256x8b (
-    .dout  (sine_data),
-    .clk   (clk_50m),
-    .oce   (1'b0),
-    .ce    (1'b1),
-    .reset (~rst_n),
-    .ad    (sine_addr)
+sine_lut_1024 u_sine_lut_1024 (
+    .addr (sine_addr),
+    .data (sine_data)
 );
 
 endmodule
@@ -343,6 +401,8 @@ endmodule
 module dds_wave_core(
     input            clk,
     input            rst_n,
+    input            sample_ce,
+    input            dac_clk_i,
     input            enable,
     input            invert,
     input  [3:0]     wave_sel,
@@ -357,7 +417,7 @@ module dds_wave_core(
     input  [7:0]     code_max,
     input  [15:0]    duty_u16,
     input  [7:0]     sine_data,
-    output [7:0]     sine_addr,
+    output [9:0]     sine_addr,
     output           da_clk,
     output reg [7:0] da_data
 );
@@ -395,20 +455,23 @@ wire [8:0]  scaled_code = code_ascending ?
     ({1'b0, code_min} - scaled_delta);
 wire [7:0]  center_code = ({1'b0, code_min} + {1'b0, code_max}) >> 1;
 
-assign sine_addr = phase_now[31:24];
-assign da_clk    = clk;
+assign sine_addr = phase_now[31:22];
+// AD9708/3PD9708 latches data on the rising edge of DA_CLK.
+// da_data updates when sample_ce is asserted. dac_clk_i rises several clk_50m
+// cycles later, giving the external DAC enough setup time.
+assign da_clk    = dac_clk_i;
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)
         phase_acc <= 32'd0;
-    else
+    else if (sample_ce)
         phase_acc <= phase_acc + fixed_freq_word;
 end
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)
         lfsr <= 16'hace1;
-    else
+    else if (sample_ce)
         lfsr <= {lfsr[14:0], lfsr[15] ^ lfsr[13] ^ lfsr[12] ^ lfsr[10]};
 end
 
@@ -438,9 +501,9 @@ end
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n)
         da_data <= 8'd128;
-    else if (!enable)
+    else if (sample_ce && !enable)
         da_data <= center_code;
-    else
+    else if (sample_ce)
         da_data <= scaled_code[7:0];
 end
 
